@@ -1,0 +1,9 @@
+{
+  "name": "BiomeFoodMenu",
+  "version_number": "1.1.0",
+  "website_url": "https://github.com/Charlisim/valheim-biome-food-menu",
+  "description": "Biome filters for every crafting station, food stats, and a station filter with upgrade levels in the build menu. Optional, UI only.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2333"
+  ]
+}
