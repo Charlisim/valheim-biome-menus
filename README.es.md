@@ -69,6 +69,8 @@ Los gestores de mods lo hacen solos. Con la instalación a mano depende del sist
 
   Esa línea se escribe en Steam, no en una terminal: `%command%` solo tiene sentido para Steam.
 
+  `start_game_bepinex.sh` no forma parte de este mod ni de este repositorio, y Valheim sin mods no lo trae. Viene con BepInExPack Valheim y queda en la raíz de la carpeta de Valheim al instalar BepInEx, junto a la carpeta `BepInEx`. Si no está, BepInEx todavía no está instalado ahí.
+
 Para comprobar que ha funcionado, abre `BepInEx/LogOutput.log` en la carpeta de Valheim después de arrancar el juego. Debe tener una línea con `Loading [BiomeMenus`.
 
 Para volver a jugar sin mods, borra el parámetro de lanzamiento en Linux, o quita el mod de `BepInEx/plugins/`.
