@@ -56,6 +56,23 @@ In r2modman or Thunderstore Mod Manager, open Settings, choose **Import local mo
 2. Copy `BiomeMenus.dll` to `BepInEx/plugins/` in your Valheim folder.
 3. Start the game.
 
+### Start the game with BepInEx from Steam
+
+Mod managers do this for you. For a manual install it depends on the system:
+
+- **Windows.** Nothing to set up. Start Valheim from Steam as usual and BepInEx loads with it.
+- **Linux and Steam Deck.** The native version of the game needs a launch option:
+  1. Make the launcher that comes with BepInExPack executable. In the Valheim folder, run `chmod u+x start_game_bepinex.sh`.
+  2. In Steam, right-click Valheim and open **Properties**.
+  3. Under **General**, set **Launch Options** to `./start_game_bepinex.sh %command%`.
+  4. Start the game from Steam.
+
+  Type that line in Steam, not in a terminal: `%command%` only means something to Steam.
+
+To check that it worked, open `BepInEx/LogOutput.log` in the Valheim folder after starting the game. It should contain a line with `Loading [BiomeMenus`.
+
+To play without mods again, clear the launch option on Linux, or remove the mod from `BepInEx/plugins/`.
+
 ### On a dedicated server (optional)
 
 Copy the same `BiomeMenus.dll` to `BepInEx/plugins/` on the server and restart it. The server then sends its biome tables to every client that has the mod, so all players see the same biomes. Clients without the mod are not kicked and notice nothing.
