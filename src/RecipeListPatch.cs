@@ -7,14 +7,14 @@ using HarmonyLib;
 using TMPro;
 using UnityEngine;
 
-namespace BiomeFoodMenu
+namespace BiomeMenus
 {
     // InventoryGui.UpdateRecipeList builds one UI element per recipe and then sorts m_availableRecipes itself,
     // so filtering happens before it runs and biome ordering after.
     [HarmonyPatch(typeof(InventoryGui), "UpdateRecipeList")]
     internal static class RecipeListPatch
     {
-        private const string StatsObjectName = "BiomeFoodMenu_stats";
+        private const string StatsObjectName = "BiomeMenus_stats";
 
         private static readonly FieldInfo AvailableRecipes = AccessTools.Field(typeof(InventoryGui), "m_availableRecipes");
         private static readonly Type PairType = AccessTools.Inner(typeof(InventoryGui), "RecipeDataPair");

@@ -3,8 +3,8 @@
   <Import Project="Environment.props" Condition="Exists('Environment.props')" />
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <AssemblyName>BiomeFoodMenu</AssemblyName>
-    <RootNamespace>BiomeFoodMenu</RootNamespace>
+    <AssemblyName>BiomeMenus</AssemblyName>
+    <RootNamespace>BiomeMenus</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>

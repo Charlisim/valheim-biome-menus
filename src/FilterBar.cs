@@ -6,7 +6,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace BiomeFoodMenu
+namespace BiomeMenus
 {
     // A strip of filter buttons that takes its room from the top of the recipe list frame,
     // so it cannot overlap anything else in the crafting panel.
@@ -96,7 +96,7 @@ namespace BiomeFoodMenu
             shown = false;
             filterButtons.Clear();
 
-            bar = new GameObject("BiomeFoodMenu_bar", typeof(RectTransform));
+            bar = new GameObject("BiomeMenus_bar", typeof(RectTransform));
             bar.layer = frame.gameObject.layer;
             var rect = (RectTransform)bar.transform;
             rect.SetParent(frame.parent, false);

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using ServerSync;
 
-namespace BiomeFoodMenu
+namespace BiomeMenus
 {
     public enum Biome
     {
@@ -141,7 +141,7 @@ namespace BiomeFoodMenu
                 "Textos del filtro de construcción: todo, resto de piezas y abreviatura de nivel.", false);
 
             DumpData = Bind("5 - Depuracion", "VolcarDatos", false,
-                "Al cargar un mundo escribe BepInEx/config/BiomeFoodMenu.dump.txt con todas las recetas, sus ingredientes (nombres de prefab) y el bioma calculado.", false);
+                "Al cargar un mundo escribe BepInEx/config/BiomeMenus.dump.txt con todas las recetas, sus ingredientes (nombres de prefab) y el bioma calculado.", false);
 
             file.Save();
             file.SaveOnConfigSet = true;

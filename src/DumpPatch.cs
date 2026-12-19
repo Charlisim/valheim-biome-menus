@@ -6,7 +6,7 @@ using BepInEx;
 using HarmonyLib;
 using UnityEngine;
 
-namespace BiomeFoodMenu
+namespace BiomeMenus
 {
     // Debug aid: lists every station recipe with the prefab names the biome table needs.
     [HarmonyPatch(typeof(Game), "Start")]
@@ -21,9 +21,9 @@ namespace BiomeFoodMenu
             }
             Plugin.Guard("Data dump", () =>
             {
-                string path = Path.Combine(Paths.ConfigPath, "BiomeFoodMenu.dump.txt");
+                string path = Path.Combine(Paths.ConfigPath, "BiomeMenus.dump.txt");
                 File.WriteAllText(path, Recipes() + Gui());
-                File.WriteAllText(Path.Combine(Paths.ConfigPath, "BiomeFoodMenu.research.txt"), ResearchDump.Build());
+                File.WriteAllText(Path.Combine(Paths.ConfigPath, "BiomeMenus.research.txt"), ResearchDump.Build());
                 Plugin.Log.LogInfo($"Data dump written to {path}");
             });
         }
@@ -93,7 +93,7 @@ namespace BiomeFoodMenu
             text.AppendLine($"stats line added {extra} px, text: {RecipeListPatch.StatsText(FoodCatalog.Get(food).Food)}");
             Walk(gui.m_recipeEnsureVisible.transform.parent, "", text, 0);
             text.AppendLine("# button labels: text | font | size | wrapping | lines | preferred width | rect width");
-            foreach (TMPro.TMP_Text label in gui.m_recipeEnsureVisible.transform.parent.Find("BiomeFoodMenu_bar").GetComponentsInChildren<TMPro.TMP_Text>())
+            foreach (TMPro.TMP_Text label in gui.m_recipeEnsureVisible.transform.parent.Find("BiomeMenus_bar").GetComponentsInChildren<TMPro.TMP_Text>())
             {
                 label.ForceMeshUpdate();
                 text.AppendLine($"{label.text} | {(label.font ? label.font.name : "none")} | {label.fontSize} | {label.textWrappingMode} | {label.textInfo.lineCount} | {label.preferredWidth} | {label.rectTransform.rect.width}");

@@ -1,4 +1,4 @@
-# BiomeFoodMenu
+# Valheim Biome Menus
 
 [Español](README.es.md)
 
@@ -23,8 +23,10 @@ Tested with Valheim 1.0.32 and BepInExPack Valheim 5.4.23.
 
 **Build menu**
 
-- The crafting tab of the hammer gets a filter per station: Workbench, Cauldron, Forge, Artisan table, Black forge, Galdr table, and Other.
+- In the build menu, the **Crafting** category gets a row of buttons above the pieces, one per station: Workbench, Cauldron, Forge, Artisan table, Black forge, Galdr table, and Other.
 - Each station upgrade shows the level it gives, on its icon and next to its name.
+
+Typing in the search box clears the tag, so the bar hides while you search. The bar is clicked with the mouse; a gamepad cannot reach it.
 
 Valheim has no fixed level per upgrade. Every upgrade adds one level to its station. The number shown is the position of the upgrade in the game's own menu order, plus one. It is not the level of the station you are standing next to.
 
@@ -32,17 +34,17 @@ Valheim has no fixed level per upgrade. Every upgrade adds one level to its stat
 
 ### With a mod manager
 
-In r2modman or Thunderstore Mod Manager, open Settings, choose **Import local mod**, and select the `BiomeFoodMenu-x.y.z.zip` file from the [releases page](../../releases).
+In r2modman or Thunderstore Mod Manager, open Settings, choose **Import local mod**, and select the `BiomeMenus-x.y.z.zip` file from the [releases page](../../releases).
 
 ### By hand
 
 1. Install [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/).
-2. Copy `BiomeFoodMenu.dll` to `BepInEx/plugins/` in your Valheim folder.
+2. Copy `BiomeMenus.dll` to `BepInEx/plugins/` in your Valheim folder.
 3. Start the game.
 
 ### On a dedicated server (optional)
 
-Copy the same `BiomeFoodMenu.dll` to `BepInEx/plugins/` on the server and restart it. The server then sends its biome tables to every client that has the mod, so all players see the same biomes. Clients without the mod are not kicked and notice nothing.
+Copy the same `BiomeMenus.dll` to `BepInEx/plugins/` on the server and restart it. The server then sends its biome tables to every client that has the mod, so all players see the same biomes. Clients without the mod are not kicked and notice nothing.
 
 Without the mod on the server, each client uses its own config file.
 
@@ -78,11 +80,11 @@ Station names in the build menu come from the game and follow its language.
 
 ### Modded content
 
-Recipes from other mods appear under **All**. To give them a biome, add their materials to the lists in section 2. Set `VolcarDatos = true` and start the game once to get `BepInEx/config/BiomeFoodMenu.research.txt`, which lists every material that has no biome yet.
+Recipes from other mods appear under **All**. To give them a biome, add their materials to the lists in section 2. Set `VolcarDatos = true` and start the game once to get `BepInEx/config/BiomeMenus.research.txt`, which lists every material that has no biome yet.
 
 ## Compatibility
 
-- The mod patches `InventoryGui.UpdateRecipeList`, `PieceTable.UpdateAvailable`, `Hud.UpdatePieceList` and `Hud.SetupPieceInfo`. Mods that rebuild the crafting or build menus may conflict.
+- The mod patches `InventoryGui.UpdateRecipeList`, `ByUsagePieceList.GetAvailablePiecesWithTag`, `BuildUi.UpdatePieceButtons`, `BuildUiPieceButton.Setup` and `Hud.SetupPieceInfo`. Mods that rebuild the crafting or build menus may conflict.
 - If a patch fails, the mod logs the error and leaves the vanilla menu as it was.
 - ServerSync runs in optional mode with no minimum version, so a version mismatch between client and server never blocks a connection.
 
@@ -94,7 +96,7 @@ You need the .NET SDK 8 or later and a Valheim install that has BepInEx.
 dotnet build -c Release -p:GamePath=/path/to/steamapps/common/Valheim
 ```
 
-The result is `build/BiomeFoodMenu.dll`, with ServerSync merged in. Instead of passing `GamePath` every time, copy `Environment.props.example` to `Environment.props` and edit the path, or set the `VALHEIM_INSTALL` environment variable.
+The result is `build/BiomeMenus.dll`, with ServerSync merged in. Instead of passing `GamePath` every time, copy `Environment.props.example` to `Environment.props` and edit the path, or set the `VALHEIM_INSTALL` environment variable.
 
 To build the release zip:
 
@@ -106,7 +108,7 @@ scripts/package.sh
 
 `InventoryGui.UpdateRecipeList` creates one element per recipe and then sorts the list. A prefix removes the recipes the active filter hides. A postfix reorders the elements by biome and moves them into place.
 
-In the build menu, `PieceTable.UpdateAvailable` fills the pieces of each tab. A postfix removes from the crafting tab the pieces that do not belong to the selected station. Only stations that have upgrades get a button. Everything else goes under **Other**.
+In the build menu, `ByUsagePieceList.GetAvailablePiecesWithTag` returns the pieces of the selected category. A postfix removes from the crafting category the pieces that do not belong to the selected station. Only stations that have upgrades get a button. Everything else goes under **Other**.
 
 ## Credits
 

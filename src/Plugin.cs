@@ -4,17 +4,17 @@ using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 
-[assembly: AssemblyTitle(BiomeFoodMenu.Plugin.ModName)]
-[assembly: AssemblyVersion(BiomeFoodMenu.Plugin.ModVersion)]
+[assembly: AssemblyTitle(BiomeMenus.Plugin.ModName)]
+[assembly: AssemblyVersion(BiomeMenus.Plugin.ModVersion)]
 
-namespace BiomeFoodMenu
+namespace BiomeMenus
 {
     [BepInPlugin(ModGuid, ModName, ModVersion)]
     public class Plugin : BaseUnityPlugin
     {
         public const string ModGuid = "com.foodmod.biomefoodmenu";
-        public const string ModName = "BiomeFoodMenu";
-        public const string ModVersion = "1.1.0";
+        public const string ModName = "BiomeMenus";
+        public const string ModVersion = "1.1.1";
 
         internal static ManualLogSource Log;
         internal static ModConfig Cfg;

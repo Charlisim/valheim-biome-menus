@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-namespace BiomeFoodMenu
+namespace BiomeMenus
 {
     // Debug aid for building the default tables: where each uncatalogued material comes from, and the build menu layout.
     internal static class ResearchDump
@@ -163,22 +163,57 @@ namespace BiomeFoodMenu
                     text.AppendLine($"{prefab.name} | group '{stations.GroupOf(piece)}' | {label}");
                 }
             }
-            if (Hud.instance)
+            text.AppendLine("\n# filter test: pieces the game's crafting tag returns per station filter");
+            var usage = new ByUsagePieceList("test");
+            int craftingTag = System.Array.IndexOf((Piece.UsageTagFlags[])System.Enum.GetValues(typeof(Piece.UsageTagFlags)), Piece.UsageTagFlags.Crafting);
+            table.m_availablePieces.Clear();
+            foreach (GameObject prefab in table.m_pieces)
+            {
+                table.m_availablePieces.Add(prefab.GetComponent<Piece>());
+            }
+            var keys = new List<string> { null };
+            keys.AddRange(stations.Stations);
+            keys.Add(StationModel.Other);
+            foreach (string key in keys)
+            {
+                BuildMenu.Filter = key;
+                var found = new List<Piece>();
+                usage.GetAvailablePiecesWithTag(craftingTag, table, found);
+                text.AppendLine($"{(key == null ? "(all)" : key == "" ? "(other)" : Localization.instance.Localize(key))}: {found.Count} | {string.Join(", ", found.Select(p => p.name))}");
+            }
+            BuildMenu.Filter = null;
+            table.m_availablePieces.Clear();
+
+            BuildUi ui = Hud.instance ? Hud.instance.m_buildUi : null;
+            if (ui)
             {
                 text.AppendLine("\n# build menu with the station bar");
-                GameObject bar = BuildMenu.EnsureBar(Hud.instance, table);
-                DumpPatch.Walk(Hud.instance.m_pieceSelectionWindow.transform.Find("PieceList"), "", text, 0);
-                DumpPatch.Walk(bar.transform, "", text, 0);
+                GameObject bar = BuildMenu.EnsureBar(ui, table);
+                BuildMenu.SetBarVisible(true);
+                DumpPatch.Walk(ui.transform, "", text, 0);
+                var view = (RectTransform)HarmonyLib.AccessTools.Field(typeof(BuildUi), "m_pieceView").GetValue(ui);
+                Canvas.ForceUpdateCanvases();
+                text.AppendLine("\n# piece view and its parent chain, then the bar");
+                DumpPatch.Walk(view.parent, "", text, 0);
+                var corners = new Vector3[4];
+                foreach (RectTransform r in new[] { (RectTransform)view.parent, view, (RectTransform)bar.transform })
+                {
+                    r.GetWorldCorners(corners);
+                    text.AppendLine($"{r.name}: x {corners[0].x:F0}..{corners[2].x:F0} y {corners[0].y:F0}..{corners[2].y:F0}");
+                }
                 foreach (TMPro.TMP_Text label in bar.GetComponentsInChildren<TMPro.TMP_Text>())
                 {
                     label.ForceMeshUpdate();
-                    text.AppendLine($"label {label.text} | size {label.fontSize} | lines {label.textInfo.lineCount} | preferred {label.preferredWidth} | rect {label.rectTransform.rect.width}");
+                    text.AppendLine($"label {label.text} | size {label.fontSize} | preferred {label.preferredWidth} | rect {label.rectTransform.rect.width}");
                 }
                 BuildMenu.Reset();
+                var prefab = HarmonyLib.AccessTools.Field(typeof(BuildUi), "m_pieceButtonPrefab").GetValue(ui) as GameObject;
+                text.AppendLine("\n# piece button prefab");
+                DumpPatch.Walk(prefab.transform, "", text, 0);
             }
             else
             {
-                text.AppendLine("\n# no Hud in this process");
+                text.AppendLine("\n# no BuildUi in this process");
             }
             return text.ToString();
         }

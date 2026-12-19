@@ -1,11 +1,16 @@
 # Changelog
 
+## 1.1.1
+
+- The station filter and the upgrade levels now work in the game's current build menu. In 1.1.0 they targeted the old piece selection window, which the game no longer opens.
+- Renamed from BiomeFoodMenu to Biome Menus. The file is now `BiomeMenus.dll`; delete `BiomeFoodMenu.dll` when updating. The config file keeps its name.
+
 ## 1.1.0
 
 - Biome filters and biome ordering now apply to every crafting station and to crafting by hand, not only to cooking stations. New synced option `TodasLasEstaciones`.
 - The sort button shows only at stations that have food recipes.
 - The material table covers the materials of every vanilla recipe. Tables still at their 1.0.0 defaults are replaced on first start.
-- Build menu: the crafting tab has a filter per station, and station upgrades show the level they give.
+- Build menu: a filter per station in the crafting category, and station upgrades show the level they give.
 - The Black Forest button reads "Bosque Negro" instead of "Selva Negra".
 - Multi-word button labels stay on one line.
 

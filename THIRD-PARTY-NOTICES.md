@@ -2,7 +2,7 @@
 
 ## ServerSync
 
-`libs/ServerSync.dll` is ServerSync 1.20 by blaxxun, from <https://github.com/blaxxun-boop/ServerSync>. It is licensed under MIT No Attribution (MIT-0). The build merges it into `BiomeFoodMenu.dll` with ILRepack.
+`libs/ServerSync.dll` is ServerSync 1.20 by blaxxun, from <https://github.com/blaxxun-boop/ServerSync>. It is licensed under MIT No Attribution (MIT-0). The build merges it into `BiomeMenus.dll` with ILRepack.
 
 ## Valheim
 

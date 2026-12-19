@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace BiomeFoodMenu
+namespace BiomeMenus
 {
     internal static class Ui
     {
