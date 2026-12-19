@@ -131,12 +131,6 @@ namespace BiomeMenus
             return Plugin.Cfg.Enabled.Value && Plugin.Cfg.BuildFilter.Value;
         }
 
-        private static string Label(int index, string fallback)
-        {
-            string[] configured = ModConfig.SplitList(Plugin.Cfg.BuildLabels.Value).ToArray();
-            return index < configured.Length ? configured[index] : fallback;
-        }
-
         private static bool IsCraftingTag(ByUsagePieceList list, int tagId)
         {
             return tagId >= 0 && list.GetTagById(tagId) == Piece.UsageTagFlags.Crafting;
@@ -163,9 +157,9 @@ namespace BiomeMenus
 
             var tagButton = ShowAllButton.GetValue(ui) as Component;
             TMP_Text template = tagButton ? tagButton.GetComponentInChildren<TMP_Text>(true) : null;
-            var entries = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>(null, Label(0, "Todo")) };
+            var entries = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>(null, Texts.BuildAll) };
             entries.AddRange(stations.Stations.Select(name => new KeyValuePair<string, string>(name, Localization.instance.Localize(name))));
-            entries.Add(new KeyValuePair<string, string>(StationModel.Other, Label(1, "Otros")));
+            entries.Add(new KeyValuePair<string, string>(StationModel.Other, Texts.BuildOther));
             for (int i = 0; i < entries.Count; i++)
             {
                 string key = entries[i].Key;
@@ -340,7 +334,7 @@ namespace BiomeMenus
 
         public static string UpgradeLabel(string station, int level)
         {
-            return $"{Localization.instance.Localize(station)} {Label(2, "nv.")} {level}";
+            return $"{Localization.instance.Localize(station)} {Texts.Level} {level}";
         }
     }
 }

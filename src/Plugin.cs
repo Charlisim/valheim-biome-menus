@@ -14,7 +14,7 @@ namespace BiomeMenus
     {
         public const string ModGuid = "com.foodmod.biomefoodmenu";
         public const string ModName = "BiomeMenus";
-        public const string ModVersion = "1.1.1";
+        public const string ModVersion = "1.2.0";
 
         internal static ManualLogSource Log;
         internal static ModConfig Cfg;
@@ -26,6 +26,12 @@ namespace BiomeMenus
             Cfg.Changed += () =>
             {
                 FoodCatalog.Invalidate();
+                FilterBar.Reset();
+                BuildMenu.Reset();
+            };
+
+            Localization.OnLanguageChange += () =>
+            {
                 FilterBar.Reset();
                 BuildMenu.Reset();
             };

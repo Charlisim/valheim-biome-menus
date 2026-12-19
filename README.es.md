@@ -8,11 +8,25 @@ El mod es opcional en los dos lados. Quien no lo tenga puede entrar a un servido
 
 Probado con Valheim 1.0.32 y BepInExPack Valheim 5.4.23.
 
+<p>
+  <img src="docs/images/cauldron.webp" width="32%" alt="El caldero filtrado por Llanuras, con la línea de estadísticas bajo cada comida">
+  <img src="docs/images/prep-table.webp" width="32%" alt="Mesa de preparación: todas las recetas, ordenadas por bioma y después por vida">
+  <img src="docs/images/mead-ketill.webp" width="32%" alt="Caldero de hidromiel filtrado por Llanuras">
+</p>
+
+El caldero filtrado por Llanuras, con la línea de estadísticas bajo cada comida. Mesa de preparación: todas las recetas, ordenadas por bioma y después por vida. Caldero de hidromiel filtrado por Llanuras.
+
+![Menú de construcción: un botón por estación y el nivel que da cada mejora](docs/images/build-menu.webp)
+
+Menú de construcción: un botón por estación y el nivel que da cada mejora.
+
+Las capturas son de la versión 1.1.1. Desde la 1.2.0 los textos de los botones usan los nombres del propio juego.
+
 ## Qué hace
 
 **Menú de crafteo, en todas las estaciones**
 
-- Una fila de botones de filtro sobre la lista de recetas: Todo, Pradera, Bosque Negro, Pantano, Montaña, Llanuras, Brumosas, Cenizas, Norte Profundo.
+- Una fila de botones de filtro sobre la lista de recetas: Mostrar todo, Praderas, Bosque negro, Pantano, Montaña, Llanuras, Tierras Nubladas, Tierra de Ceniza, Norte profundo.
 - Las recetas se ordenan por bioma, en orden de progresión.
 - El bioma de una receta es el de su ingrediente más avanzado.
 
@@ -23,7 +37,7 @@ Probado con Valheim 1.0.32 y BepInExPack Valheim 5.4.23.
 
 **Menú de construcción**
 
-- En el menú de construcción, la categoría **Fabricación** tiene una fila de botones sobre las piezas, uno por estación: Banco de trabajo, Caldero, Forja, Mesa de artesanía, Forja negra, Mesa de galdr y Otros.
+- En el menú de construcción, la categoría **Fabricación** tiene una fila de botones sobre las piezas, uno por estación: Banco de trabajo, Caldero, Forja, Mesa de artesanía, Forja negra, Mesa de galdr y Varios.
 - Cada mejora de estación muestra el nivel que da, en su icono y junto a su nombre.
 
 Al escribir en el buscador el juego quita la categoría, así que la barra se oculta mientras buscas. La barra se usa con el ratón; con mando no se puede llegar a ella.
@@ -54,21 +68,29 @@ Los jugadores de Xbox y otras consolas no pueden instalar mods. Pueden entrar ig
 
 ## Configurar
 
-El archivo es `BepInEx/config/com.foodmod.biomefoodmenu.cfg`. El juego lo crea en el primer arranque.
+El archivo es `BepInEx/config/com.foodmod.biomefoodmenu.cfg`. El juego lo crea en el primer arranque. Los nombres de secciones y claves están en inglés.
 
 | Sección | Qué contiene | Se sincroniza desde el servidor |
 | --- | --- | --- |
-| `1 - Servidor` | `BloquearConfiguracion`: solo los administradores cambian los valores sincronizados. | Sí |
-| `2 - Ingredientes por bioma` | Una lista de nombres de prefab por bioma. | Sí |
-| `3 - Ajustes de recetas` | `BiomaForzado` fuerza el bioma de una receta, por ejemplo `BoarJerky:BlackForest`. `TodasLasEstaciones` activa el menú en todas las estaciones. `EstacionesExtra` y `EstacionesExcluidas` añaden o quitan estaciones. | Sí |
-| `4 - Interfaz` | Textos de los botones, columnas, tamaños, orden inicial y opciones del menú de construcción. | No |
-| `5 - Depuracion` | `VolcarDatos` escribe un informe con cada receta y su bioma calculado. | No |
+| `1 - Server` | `LockConfiguration`: solo los administradores cambian los valores sincronizados. | Sí |
+| `2 - Materials by biome` | Una lista de nombres de prefab por bioma. | Sí |
+| `3 - Recipe settings` | `ForcedBiome` fuerza el bioma de una receta, por ejemplo `BoarJerky:BlackForest`. `AllStations` activa el menú en todas las estaciones. `ExtraStations` y `ExcludedStations` añaden o quitan estaciones. | Sí |
+| `4 - Interface` | Columnas, tamaños, orden inicial, opciones del menú de construcción y textos propios opcionales para los botones. | No |
+| `5 - Debug` | `DumpData` escribe un informe con cada receta y su bioma calculado. | No |
 
 Un ingrediente que a su vez se cocina, se funde o se craftea hereda el bioma de sus propios ingredientes, así que solo hay que listar las materias primas.
 
+Los archivos de configuración de las versiones hasta la 1.1.1 usaban nombres de secciones y claves en español. Se convierten solos en el primer arranque y conservan sus valores.
+
+### Idioma
+
+Los textos de los botones siguen el idioma del juego. Los nombres de biomas, estadísticas y estaciones salen de las traducciones del propio juego, así que funcionan en todos los idiomas que el juego admite. Las palabras "Orden" y "nv." están traducidas a inglés, español, francés, alemán, italiano y portugués, y quedan en inglés en el resto.
+
+Para usar tus propios textos, rellena `FilterLabels`, `SortLabels` o `BuildLabels` en la sección `4 - Interface`.
+
 ### Contenido de otros mods
 
-Las recetas de otros mods aparecen en **Todo**. Para darles bioma, añade sus materiales a las listas de la sección 2. Pon `VolcarDatos = true` y abre el juego una vez para obtener `BepInEx/config/BiomeMenus.research.txt`, que lista cada material que aún no tiene bioma.
+Las recetas de otros mods aparecen en el primer botón de filtro, que lo muestra todo. Para darles bioma, añade sus materiales a las listas de la sección 2. Pon `DumpData = true` y abre el juego una vez para obtener `BepInEx/config/BiomeMenus.research.txt`, que lista cada material que aún no tiene bioma.
 
 ## Compatibilidad
 
@@ -96,7 +118,7 @@ scripts/package.sh
 
 `InventoryGui.UpdateRecipeList` crea un elemento por receta y después ordena la lista. Un prefijo quita las recetas que el filtro activo oculta. Un postfijo reordena los elementos por bioma y los coloca.
 
-En el menú de construcción, `ByUsagePieceList.GetAvailablePiecesWithTag` devuelve las piezas de la categoría elegida. Un postfijo quita de la categoría de fabricación las piezas que no son de la estación elegida. Solo tienen botón las estaciones con mejoras. El resto va en **Otros**.
+En el menú de construcción, `ByUsagePieceList.GetAvailablePiecesWithTag` devuelve las piezas de la categoría elegida. Un postfijo quita de la categoría de fabricación las piezas que no son de la estación elegida. Solo tienen botón las estaciones con mejoras. El resto va en **Varios**.
 
 ## Créditos
 

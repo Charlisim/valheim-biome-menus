@@ -184,6 +184,19 @@ namespace BiomeMenus
             BuildMenu.Filter = null;
             table.m_availablePieces.Clear();
 
+            text.AppendLine("\n# button texts per game language");
+            string original = Localization.instance.GetSelectedLanguage();
+            foreach (string language in new[] { "English", "Spanish", "German", "Swedish" })
+            {
+                Localization.instance.SetLanguage(language);
+                var words = new List<string> { Texts.All };
+                words.AddRange(ModConfig.RealBiomes.Select(Texts.BiomeName));
+                words.AddRange(new[] { SortStat.Health, SortStat.Stamina, SortStat.Eitr }.Select(Texts.Sort));
+                words.AddRange(new[] { Texts.BuildAll, Texts.BuildOther, BuildMenu.UpgradeLabel("$piece_forge", 3) });
+                text.AppendLine($"{language}: {string.Join(" | ", words)}");
+            }
+            Localization.instance.SetLanguage(original);
+
             BuildUi ui = Hud.instance ? Hud.instance.m_buildUi : null;
             if (ui)
             {

@@ -108,14 +108,13 @@ namespace BiomeMenus
             rect.offsetMax = frameOffsetMax;
 
             TMP_Text template = gui.m_craftingStationName;
-            string[] labels = ModConfig.SplitList(Plugin.Cfg.FilterLabels.Value).ToArray();
             int columns = Columns();
             int rows = Rows();
 
             for (int i = 0; i <= ModConfig.RealBiomes.Length; i++)
             {
                 Biome? biome = i == 0 ? (Biome?)null : ModConfig.RealBiomes[i - 1];
-                string label = i < labels.Length ? labels[i] : (biome?.ToString() ?? "All");
+                string label = biome.HasValue ? Texts.BiomeName(biome.Value) : Texts.All;
                 Color color = biome.HasValue ? BiomeColors[(int)biome.Value] : Color.white;
                 int column = i % columns;
                 int row = i / columns;
@@ -155,8 +154,7 @@ namespace BiomeMenus
             {
                 button.Value.color = button.Key == Filter ? Ui.Selected : Ui.Idle;
             }
-            string[] labels = ModConfig.SplitList(Plugin.Cfg.SortLabels.Value).ToArray();
-            Ui.SetLabel(sortLabel, (int)Sort < labels.Length ? labels[(int)Sort] : Sort.ToString());
+            Ui.SetLabel(sortLabel, Texts.Sort(Sort));
         }
     }
 }

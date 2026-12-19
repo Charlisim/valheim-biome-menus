@@ -8,11 +8,25 @@ The mod is optional on both sides. Players without it can join a server that has
 
 Tested with Valheim 1.0.32 and BepInExPack Valheim 5.4.23.
 
+<p>
+  <img src="docs/images/cauldron.webp" width="32%" alt="The cauldron filtered to Plains, with the stats line under each food">
+  <img src="docs/images/prep-table.webp" width="32%" alt="Food preparation table: every recipe, ordered by biome and then by health">
+  <img src="docs/images/mead-ketill.webp" width="32%" alt="Mead ketill filtered to Plains">
+</p>
+
+The cauldron filtered to Plains, with the stats line under each food. Food preparation table: every recipe, ordered by biome and then by health. Mead ketill filtered to Plains.
+
+![Build menu: one button per station and the level each upgrade gives](docs/images/build-menu.webp)
+
+Build menu: one button per station and the level each upgrade gives.
+
+Screenshots are from version 1.1.1, with the game in Spanish. Since 1.2.0 the button texts use the game's own names in its language.
+
 ## Features
 
 **Crafting menu, every station**
 
-- A row of filter buttons above the recipe list: All, Meadows, Black Forest, Swamp, Mountain, Plains, Mistlands, Ashlands, Deep North.
+- A row of filter buttons above the recipe list: Show All, Meadows, Black Forest, Swamp, Mountain, Plains, Mistlands, Ashlands, Deep North.
 - Recipes are ordered by biome, in progression order.
 - The biome of a recipe is the biome of its most advanced ingredient.
 
@@ -54,33 +68,29 @@ Xbox and other console players cannot install mods. They can still join a server
 
 ## Configuration
 
-The file is `BepInEx/config/com.foodmod.biomefoodmenu.cfg`. The game creates it on first start. Section and key names are in Spanish.
+The file is `BepInEx/config/com.foodmod.biomefoodmenu.cfg`. The game creates it on first start.
 
 | Section | What it holds | Synced from the server |
 | --- | --- | --- |
-| `1 - Servidor` | `BloquearConfiguracion`: only admins can change synced values. | Yes |
-| `2 - Ingredientes por bioma` | One list of prefab names per biome. | Yes |
-| `3 - Ajustes de recetas` | `BiomaForzado` forces a biome for a recipe, for example `BoarJerky:BlackForest`. `TodasLasEstaciones` turns the menu on at every station. `EstacionesExtra` and `EstacionesExcluidas` add or remove stations. | Yes |
-| `4 - Interfaz` | Button labels, columns, sizes, default order, and the build menu options. | No |
-| `5 - Depuracion` | `VolcarDatos` writes a report of every recipe and its computed biome. | No |
+| `1 - Server` | `LockConfiguration`: only admins can change synced values. | Yes |
+| `2 - Materials by biome` | One list of prefab names per biome. | Yes |
+| `3 - Recipe settings` | `ForcedBiome` forces a biome for a recipe, for example `BoarJerky:BlackForest`. `AllStations` turns the menu on at every station. `ExtraStations` and `ExcludedStations` add or remove stations. | Yes |
+| `4 - Interface` | Columns, sizes, default sort, the build menu options, and optional custom button texts. | No |
+| `5 - Debug` | `DumpData` writes a report of every recipe and its computed biome. | No |
 
 An ingredient that is itself cooked, smelted or crafted inherits the biome of its own ingredients, so only raw materials need to be listed.
 
-### English labels
+Config files from versions up to 1.1.1 used Spanish section and key names. They are converted on first start and keep their values.
 
-The default button labels are Spanish. To switch to English, set these in section `4 - Interfaz`:
+### Language
 
-```ini
-EtiquetasFiltro = All,Meadows,Black Forest,Swamp,Mountain,Plains,Mistlands,Ashlands,Deep North
-EtiquetasOrden = Sort: Health,Sort: Stamina,Sort: Eitr
-EtiquetasConstruccion = All,Other,lvl
-```
+Button texts follow the game's language. Biome, stat and station names come from the game's own translations, so they work in every language the game supports. The words "Sort" and "lvl" are translated for English, Spanish, French, German, Italian and Portuguese, and stay in English elsewhere.
 
-Station names in the build menu come from the game and follow its language.
+To use your own texts, fill `FilterLabels`, `SortLabels` or `BuildLabels` in section `4 - Interface`.
 
 ### Modded content
 
-Recipes from other mods appear under **All**. To give them a biome, add their materials to the lists in section 2. Set `VolcarDatos = true` and start the game once to get `BepInEx/config/BiomeMenus.research.txt`, which lists every material that has no biome yet.
+Recipes from other mods appear under the first filter button, which shows everything. To give them a biome, add their materials to the lists in section 2. Set `DumpData = true` and start the game once to get `BepInEx/config/BiomeMenus.research.txt`, which lists every material that has no biome yet.
 
 ## Compatibility
 

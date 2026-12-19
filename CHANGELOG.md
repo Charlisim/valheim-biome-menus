@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Button texts follow the game's language. Biome, stat and station names come from the game's own translations.
+- Config sections, keys and descriptions are now in English. Existing config files are converted on first start and keep their values.
+- `FilterLabels`, `SortLabels` and `BuildLabels` are empty by default and only override the automatic texts.
+- Servers should update together with clients: a 1.2.0 client does not read the synced tables of a 1.1.x server, and uses its local ones instead.
+
 ## 1.1.1
 
 - The station filter and the upgrade levels now work in the game's current build menu. In 1.1.0 they targeted the old piece selection window, which the game no longer opens.

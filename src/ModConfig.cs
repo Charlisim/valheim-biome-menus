@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
+using HarmonyLib;
 using ServerSync;
 
 namespace BiomeMenus
@@ -96,63 +97,105 @@ namespace BiomeMenus
             this.file = file;
             file.SaveOnConfigSet = false;
 
-            sync.AddLockingConfigEntry(file.Bind("1 - Servidor", "BloquearConfiguracion", true,
-                "Si está activo, la tabla de biomas del servidor manda sobre la de los clientes con el mod y solo los administradores pueden cambiarla."));
+            ConfigEntry<bool> locked = file.Bind(Server, "LockConfiguration", true,
+                "When on, the server's biome tables override those of clients that have the mod, and only admins can change them.");
+            Adopt(locked, "1 - Servidor", "BloquearConfiguracion");
+            sync.AddLockingConfigEntry(locked);
 
             foreach (Biome biome in RealBiomes)
             {
-                Ingredients[biome] = Bind("2 - Ingredientes por bioma", $"{(int)biome + 1} {biome}", DefaultIngredients[biome],
-                    "Nombres de prefab de los ingredientes y materiales de este bioma, separados por comas. " +
-                    "El bioma de una receta es el de su ingrediente más avanzado. [Sincronizado con el servidor]", true);
+                string key = $"{(int)biome + 1} {biome}";
+                Ingredients[biome] = Bind(Materials, key, DefaultIngredients[biome],
+                    "Prefab names of the ingredients and materials of this biome, separated by commas. " +
+                    "The biome of a recipe is the biome of its most advanced ingredient. [Synced with the server]", true,
+                    "2 - Ingredientes por bioma", key);
                 Migrate(Ingredients[biome], LegacyIngredients[biome]);
             }
 
-            FoodOverrides = Bind("3 - Ajustes de recetas", "BiomaForzado", "",
-                "Excepciones a la regla de ingredientes, como Prefab:Bioma separados por comas. Ejemplo: SerpentStew:Swamp,Sausages:BlackForest. " +
-                "Biomas válidos: Meadows, BlackForest, Swamp, Mountain, Plains, Mistlands, Ashlands, DeepNorth. [Sincronizado con el servidor]", true);
-            AllStations = Bind("3 - Ajustes de recetas", "TodasLasEstaciones", true,
-                "Activar el menú por biomas en todas las estaciones de crafteo y en el crafteo a mano. Si se desactiva, solo en las estaciones de cocina. [Sincronizado con el servidor]", true);
-            AutoDetectStations = Bind("3 - Ajustes de recetas", "DetectarEstaciones", true,
-                "Con TodasLasEstaciones desactivado, tratar como estación de cocina cualquier estación que tenga al menos una receta de comida. [Sincronizado con el servidor]", true);
-            ExtraStations = Bind("3 - Ajustes de recetas", "EstacionesExtra", "",
-                "Estaciones adicionales donde activar el menú por biomas, por nombre interno (por ejemplo $piece_meadcauldron), separadas por comas. [Sincronizado con el servidor]", true);
+            FoodOverrides = Bind(Recipes, "ForcedBiome", "",
+                "Exceptions to the ingredient rule, as Prefab:Biome pairs separated by commas. Example: SerpentStew:Swamp,Sausages:BlackForest. " +
+                "Valid biomes: Meadows, BlackForest, Swamp, Mountain, Plains, Mistlands, Ashlands, DeepNorth. [Synced with the server]", true,
+                OldRecipes, "BiomaForzado");
+            AllStations = Bind(Recipes, "AllStations", true,
+                "Show the biome menu at every crafting station and when crafting by hand. When off, only at cooking stations. [Synced with the server]", true,
+                OldRecipes, "TodasLasEstaciones");
+            AutoDetectStations = Bind(Recipes, "DetectCookingStations", true,
+                "With AllStations off, treat any station that has at least one food recipe as a cooking station. [Synced with the server]", true,
+                OldRecipes, "DetectarEstaciones");
+            ExtraStations = Bind(Recipes, "ExtraStations", "",
+                "With AllStations off, more stations that get the biome menu, by internal name (for example $piece_meadcauldron), separated by commas. [Synced with the server]", true,
+                OldRecipes, "EstacionesExtra");
+            ExcludedStations = Bind(Recipes, "ExcludedStations", "",
+                "Stations that never get the biome menu, by internal name (for example $piece_meadcauldron), separated by commas. [Synced with the server]", true,
+                OldRecipes, "EstacionesExcluidas");
 
-            ExcludedStations = Bind("3 - Ajustes de recetas", "EstacionesExcluidas", "",
-                "Estaciones donde no activar el menú por biomas aunque tengan recetas de comida, por nombre interno (por ejemplo $piece_meadcauldron), separadas por comas. [Sincronizado con el servidor]", true);
+            Enabled = Bind(Interface, "Enabled", true, "Turns the whole mod on or off on this client.", false, OldInterface, "Activado");
+            DefaultSort = Bind(Interface, "DefaultSort", SortStat.Health, "Stat that orders food inside each biome when the game starts.", false, OldInterface, "OrdenInicial");
+            ShowStats = Bind(Interface, "ShowStats", true, "Show health, stamina, eitr and duration on a second line under each food recipe.", false, OldInterface, "MostrarEstadisticas");
+            Columns = Bind(Interface, "Columns", 2, "Columns of the button grid (9 filters and the sort button). The recipe list is 187 px wide.", false, OldInterface, "Columnas");
+            RowHeight = Bind(Interface, "RowHeight", 20f, "Height in pixels of each row of buttons.", false, OldInterface, "AltoFila");
+            StatsFontSize = Bind(Interface, "StatsFontSize", 12f, "Font size of the stats line of each recipe.", false, OldInterface, "TamanoTextoEstadisticas");
+            StatsLineHeight = Bind(Interface, "StatsLineHeight", 14f, "Pixels each food recipe grows to fit the stats line.", false, OldInterface, "AltoLineaEstadisticas");
+            BuildFilter = Bind(Interface, "BuildStationFilter", true,
+                "In the build menu, show a filter per station (workbench, forge, cauldron...) in the crafting category.", false, OldInterface, "FiltroEstacionesConstruccion");
+            UpgradeLevels = Bind(Interface, "UpgradeLevels", true,
+                "In the build menu, mark each station upgrade with the level it gives, following the game's own order.", false, OldInterface, "NivelDeMejoras");
 
-            Enabled = Bind("4 - Interfaz", "Activado", true, "Activa o desactiva el menú por biomas en este cliente.", false);
-            DefaultSort = Bind("4 - Interfaz", "OrdenInicial", SortStat.Health, "Estadística por la que se ordena dentro de cada bioma al abrir el juego.", false);
-            ShowStats = Bind("4 - Interfaz", "MostrarEstadisticas", true, "Muestra vida, aguante, eitr y duración en una segunda línea bajo cada receta de comida.", false);
-            FilterLabels = Bind("4 - Interfaz", "EtiquetasFiltro", "Todo,Pradera,Bosque Negro,Pantano,Montaña,Llanuras,Brumosas,Cenizas,Norte Profundo",
-                "Texto de los 9 botones de filtro, en este orden: todo y los 8 biomas.", false);
-            Migrate(FilterLabels, "Todo,Pradera,Selva Negra,Pantano,Montaña,Llanuras,Brumosas,Cenizas,Norte Profundo");
-            SortLabels = Bind("4 - Interfaz", "EtiquetasOrden", "Orden: Vida,Orden: Aguante,Orden: Eitr",
-                "Texto del botón de orden para vida, aguante y eitr.", false);
-            Columns = Bind("4 - Interfaz", "Columnas", 2, "Columnas de la rejilla de botones (9 filtros y el botón de orden). La lista de recetas mide 187 px de ancho.", false);
-            RowHeight = Bind("4 - Interfaz", "AltoFila", 20f, "Alto en píxeles de cada fila de botones.", false);
-            StatsFontSize = Bind("4 - Interfaz", "TamanoTextoEstadisticas", 12f, "Tamaño del texto de estadísticas de cada receta.", false);
-            StatsLineHeight = Bind("4 - Interfaz", "AltoLineaEstadisticas", 14f, "Píxeles que crece cada receta de comida para alojar la línea de estadísticas.", false);
+            const string automatic = " Leave empty to follow the game's language.";
+            FilterLabels = Bind(Interface, "FilterLabels", "",
+                "Custom text for the 9 filter buttons, separated by commas, in this order: all, then the 8 biomes." + automatic, false);
+            SortLabels = Bind(Interface, "SortLabels", "",
+                "Custom text for the sort button, separated by commas: health, stamina, eitr." + automatic, false);
+            BuildLabels = Bind(Interface, "BuildLabels", "",
+                "Custom text for the build menu filter, separated by commas: all, other pieces, level abbreviation." + automatic, false);
+            // The Spanish label lists of earlier versions were defaults, not choices: drop them so the language is followed.
+            foreach (string key in new[] { "EtiquetasFiltro", "EtiquetasOrden", "EtiquetasConstruccion" })
+            {
+                Orphans()?.Remove(new ConfigDefinition(OldInterface, key));
+            }
 
-            BuildFilter = Bind("4 - Interfaz", "FiltroEstacionesConstruccion", true,
-                "En el menú de construcción, pestaña de fabricación, muestra un filtro por estación (banco de trabajo, forja, caldero...).", false);
-            UpgradeLevels = Bind("4 - Interfaz", "NivelDeMejoras", true,
-                "En el menú de construcción, marca cada mejora de estación con el nivel que da según el orden del juego.", false);
-            BuildLabels = Bind("4 - Interfaz", "EtiquetasConstruccion", "Todo,Otros,nv.",
-                "Textos del filtro de construcción: todo, resto de piezas y abreviatura de nivel.", false);
-
-            DumpData = Bind("5 - Depuracion", "VolcarDatos", false,
-                "Al cargar un mundo escribe BepInEx/config/BiomeMenus.dump.txt con todas las recetas, sus ingredientes (nombres de prefab) y el bioma calculado.", false);
+            DumpData = Bind("5 - Debug", "DumpData", false,
+                "On world load, write BepInEx/config/BiomeMenus.dump.txt and BiomeMenus.research.txt with every recipe, its ingredients (prefab names) and the computed biome.", false,
+                "5 - Depuracion", "VolcarDatos");
 
             file.Save();
             file.SaveOnConfigSet = true;
         }
 
-        private ConfigEntry<T> Bind<T>(string section, string key, T value, string description, bool synced)
+        private const string Server = "1 - Server";
+        private const string Materials = "2 - Materials by biome";
+        private const string Recipes = "3 - Recipe settings";
+        private const string Interface = "4 - Interface";
+        private const string OldRecipes = "3 - Ajustes de recetas";
+        private const string OldInterface = "4 - Interfaz";
+
+        private ConfigEntry<T> Bind<T>(string section, string key, T value, string description, bool synced, string oldSection = null, string oldKey = null)
         {
             ConfigEntry<T> entry = file.Bind(section, key, value, description);
+            if (oldSection != null)
+            {
+                Adopt(entry, oldSection, oldKey);
+            }
             sync.AddConfigEntry(entry).SynchronizedConfig = synced;
             entry.SettingChanged += (_, __) => Changed?.Invoke();
             return entry;
+        }
+
+        // Entries BepInEx read from the file but nobody bound: where the Spanish keys of versions up to 1.1.1 end up.
+        private Dictionary<ConfigDefinition, string> Orphans()
+        {
+            return AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")?.GetValue(file) as Dictionary<ConfigDefinition, string>;
+        }
+
+        private void Adopt(ConfigEntryBase entry, string oldSection, string oldKey)
+        {
+            Dictionary<ConfigDefinition, string> orphans = Orphans();
+            var old = new ConfigDefinition(oldSection, oldKey);
+            if (orphans != null && orphans.TryGetValue(old, out string value))
+            {
+                entry.SetSerializedValue(value);
+                orphans.Remove(old);
+            }
         }
 
         private static void Migrate(ConfigEntry<string> entry, string shippedBefore)
